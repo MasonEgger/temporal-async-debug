@@ -2,16 +2,16 @@
 
 ## Recent
 
+- SDK 1.33.0 counts the 2-second deadlock limit with `asyncio.wait_for` on the Worker's event loop while the activation runs on a thread, so a loop held for 2.1 s or more logged `TMPRL1101` for a Workflow that returned in under 2 ms (20 of 20 in a scratch test) and 1.9 s logged none (0 of 20); only an activation in progress when the hold started got it. (2026-11-19)
+- With one Workflow-only Worker and two Activity-only Workers on one Task Queue, three exercise 06 bad floods had 0 Workflow Task timeouts and a largest WT1 of 111 to 149 ms and still failed 18, 15, and 14 receipts, because the Activities sent to the frozen Worker timed out; a same-day flood with both roles on each Worker failed 20 with 80 timeouts. (2026-11-19)
+- Match lint output to a changed file by its full path, never by suffix: a filter using `endswith` compared `exercises/06-finding-the-frozen-worker/README.md` against the root `README.md` changed lines and reported no Vale hits on new text. (2026-11-19)
+- `MasonBase.SentenceCapitalization` fires after a possessive on a common noun ("the helper's", "the bad run's"); write "the output of the helper" or "the history of the bad run" in new prose so the changed lines lint clean. (2026-11-19)
 - A privacy filter that reads only the staged diff misses a file committed before the filter existed: two root test fixtures held the capture machine's hostname in every Worker identity through 32 commits while each diff check printed 0, so sweep the whole tree and the whole branch history once for each identifier. (2026-11-13)
 - To rewrite signed history without `git filter-repo`, run `git filter-branch --tree-filter <script> --commit-filter 'git commit-tree -S "$@"'` in a scratch clone: it keeps subjects, authors, and dates and signs each new commit; start the range at the first commit the script changes so earlier commits keep their SHAs, and verify by applying the same transform to each old blob and comparing the result with the new blob. (2026-11-13)
 - zsh applies a modifier to `$VAR:r...`, so `$NEW:refs/heads/x` loses text and a push fails with "src refspec does not match any"; write `${NEW}:refs/heads/x`. (2026-11-13)
 - On the Web UI Task Queue page (2.45.3) a frozen Worker's Last Accessed time stayed within 0.14 s of the healthy Worker's at about 5, 10, and 16 s into a freeze and was 6.1 and 11.8 s behind at about 23 and 28 s, so one early reading shows nothing; the bad run's Pending Activities tab named the frozen Worker under Last Worker Identity at all four mid-freeze readings. One flood; no capture establishes why the time stops. (2026-11-13)
 - When a mask or stand-in in quoted output changes, recompute every value derived from the masked text: the exercise 03 digests were hashes of the real location text, so they had to become hashes of the stand-in text. (2026-11-13)
 - Search the tree before writing a privacy rule as an absolute: a CLAUDE.md line said no committed file names the owner's user name while `.vale.ini`, the justfile, `spec.md`, and `plan.md` hold it in tooling paths; scope the rule to what the search supports. (2026-11-13)
-- To see which Vale findings a change introduced, lint the same files in a detached worktree at HEAD and diff the two runs by file, check, and match; a one-line stand-in change surfaced ten `MasonBase.SentenceCapitalization` warnings on unchanged text, which a bare count (279 to 286) would have blamed on the new prose. (2026-11-13)
-- When a step ends in an outward-facing post such as a pull request comment, keep the post in the finalize pass, after the validator's verdict, so a blocked text is never public. (2026-11-11)
-- A line count or figure copied from an older record must be re-measured at HEAD before it goes into a new record; a later step can have changed the file, and the Step 15 record carried a stale part 7 line count into a block finding. (2026-11-11)
-- Wrap a fenced Python fragment in a Markdown draft under docs/ in `<!-- fmt:off -->` and `<!-- fmt:on -->` comments, because ruff formats Python fences outside exercises/ and a fragment fails `ruff format --check`. (2026-11-11)
 
 ## Testing
 
@@ -32,6 +32,8 @@
 
 ## Temporal
 
+- SDK 1.33.0 counts the 2-second deadlock limit with `asyncio.wait_for` on the Worker's event loop while the activation runs on a thread, so a loop held for 2.1 s or more logged `TMPRL1101` for a Workflow that returned in under 2 ms (20 of 20 in a scratch test) and 1.9 s logged none (0 of 20); only an activation in progress when the hold started got it. (2026-11-19)
+- With one Workflow-only Worker and two Activity-only Workers on one Task Queue, three exercise 06 bad floods had 0 Workflow Task timeouts and a largest WT1 of 111 to 149 ms and still failed 18, 15, and 14 receipts, because the Activities sent to the frozen Worker timed out; a same-day flood with both roles on each Worker failed 20 with 80 timeouts. (2026-11-19)
 - On the Web UI Task Queue page (2.45.3) a frozen Worker's Last Accessed time stayed within 0.14 s of the healthy Worker's at about 5, 10, and 16 s into a freeze and was 6.1 and 11.8 s behind at about 23 and 28 s, so one early reading shows nothing; the bad run's Pending Activities tab named the frozen Worker under Last Worker Identity at all four mid-freeze readings. One flood; no capture establishes why the time stops. (2026-11-13)
 - A Workflow Task that times out records no execution latency, so the Workflow Task Execution Latency panel cannot show a stall that a timeout carries: in one root `just block` run the receipts' 29-second first-task stall left their line empty, and the panel's only high reading (5.14 s) sat on the rollup line (one run, 2026-11-11)
 - A flood B run read a backlog of 39 tasks aged 3.5 s and a frozen Worker's pollers 6 and 8 seconds stale only at the last of four mid-freeze passes (about 19 s in); the passes at about 0 and 2 s read backlog 0 and current pollers, so one early read does not show the signal is absent; take passes across the whole freeze and name the pass in the sentence (one run, 2026-11-11)
@@ -78,6 +80,7 @@
 
 ## Documentation
 
+- `MasonBase.SentenceCapitalization` fires after a possessive on a common noun ("the helper's", "the bad run's"); write "the output of the helper" or "the history of the bad run" in new prose so the changed lines lint clean. (2026-11-19)
 - When a mask or stand-in in quoted output changes, recompute every value derived from the masked text: the exercise 03 digests were hashes of the real location text, so they had to become hashes of the stand-in text. (2026-11-13)
 - Search the tree before writing a privacy rule as an absolute: a CLAUDE.md line said no committed file names the owner's user name while `.vale.ini`, the justfile, `spec.md`, and `plan.md` hold it in tooling paths; scope the rule to what the search supports. (2026-11-13)
 - A line count or figure copied from an older record must be re-measured at HEAD before it goes into a new record; a later step can have changed the file, and the Step 15 record carried a stale part 7 line count into a block finding. (2026-11-11)
@@ -106,6 +109,7 @@
 
 ## Tooling
 
+- Match lint output to a changed file by its full path, never by suffix: a filter using `endswith` compared `exercises/06-finding-the-frozen-worker/README.md` against the root `README.md` changed lines and reported no Vale hits on new text. (2026-11-19)
 - A privacy filter that reads only the staged diff misses a file committed before the filter existed: two root test fixtures held the capture machine's hostname in every Worker identity through 32 commits while each diff check printed 0, so sweep the whole tree and the whole branch history once for each identifier. (2026-11-13)
 - To rewrite signed history without `git filter-repo`, run `git filter-branch --tree-filter <script> --commit-filter 'git commit-tree -S "$@"'` in a scratch clone: it keeps subjects, authors, and dates and signs each new commit; start the range at the first commit the script changes so earlier commits keep their SHAs, and verify by applying the same transform to each old blob and comparing the result with the new blob. (2026-11-13)
 - zsh applies a modifier to `$VAR:r...`, so `$NEW:refs/heads/x` loses text and a push fails with "src refspec does not match any"; write `${NEW}:refs/heads/x`. (2026-11-13)

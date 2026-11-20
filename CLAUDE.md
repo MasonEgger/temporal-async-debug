@@ -189,7 +189,11 @@ Exercise facts from the rework captures (the exercise READMEs quote them):
 - Exercise 02, the retry storm: the Activity's **Attempt** climbs in the Web UI and in `temporal workflow describe` (to attempt 4 in about 50 seconds), but a retried Activity writes no history event per attempt, so `workflow show` cannot show the storm.
   The Worker log shows each attempt's polls.
   `TMPRL1101` ("Potential deadlock detected") appeared on one failed Workflow Task in each of the four capture runs (runs 1 and 2, with the Web UI open, also failed one legacy Query each), and `TMPRL1104` ("Workflow task duration exceeded 5 seconds") appeared in every run.
-  `TMPRL1101` depends on timing, so the README says a reader's run may not show it.
+  The first `TMPRL1101` mention in the root README, the primer, exercise 02, and part 3 links the rule page, `https://github.com/temporalio/rules/blob/main/rules/TMPRL1101.md`.
+  The SDK (1.33.0) counts the 2-second deadlock limit with `asyncio.wait_for` on the Worker's event loop, so a frozen loop raises `TMPRL1101` for Workflow code that already finished.
+  In a scratch test outside the repository, a loop held for 2.1 seconds or more raised it in 20 of 20 tries on a Workflow that returns at once, and 1.9 seconds raised it in 0 of 20.
+  Only a Workflow Task in progress when the hold started got it, so the README says a reader's run may show it once, several times, or not at all.
+  The rule page lists five causes and frames the blocking-call and CPU-bound ones as Workflow code; prose says "lists causes that include", never that the page covers Activities.
 - Exercise 03: `solution/worker.py` reads its Prometheus port from `ASYNC_DEBUG_METRICS_PORT`, so a second Worker runs with `ASYNC_DEBUG_METRICS_PORT=9466 uv run python worker.py` and needs no edit.
   The README runs `--bad 2` on one Worker and `--bad 4` on two.
 - Exercise 05: the audit trail is 40,000 generated audit-log lines, about five megabytes, built once at Worker start.
@@ -205,6 +209,10 @@ Exercise facts from the rework captures (the exercise READMEs quote them):
   On the Task Queue page the frozen identity's **Last Accessed** time fell behind only late in the freeze (6.1 and 11.8 seconds behind at about 23 and 28 seconds in the later flood).
   The bad run's **Pending Activities** tab named the frozen Worker under **Last Worker Identity** at each of its four readings.
   No capture establishes why **Last Accessed** stops, so prose states the readings and no cause.
+  The README ends with a report-only note on separate Workflow and Activity Workers, from three bad floods on 2026-11-19 (one Worker with only the Workflows, two with only the Activities, practice code, default options).
+  The starter printed `failed=18`, `15`, and `14`; the helper counted 0 Workflow Task timeouts and a largest WT1 of 111 to 149 ms on the Workflow Worker; the slowest receipt took 12.40 to 12.80 seconds.
+  The Activity Worker that ran `get_location` held every failed Activity, and a combined flood the same day failed 20 receipts with 80 Workflow Task timeouts on one identity.
+  The repository ships no script for the split layout, and the note teaches no layout lesson: the fix is still to move the blocking call off the loop.
   The README holds no open `CLAUDE_HELP` question.
 
 `spec.md`'s Behavior Requirements section spells out what each mode must produce; where the captured output quoted in README.md and the exercise READMEs disagrees with spec.md or plan.md, the captures win.

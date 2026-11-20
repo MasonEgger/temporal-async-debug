@@ -999,6 +999,50 @@ The Workflow Task Execution Latency panel now reads 7 to 17 milliseconds.
 
 The Workflow Task Schedule-To-Start Latency panel reads between 26 and 41 milliseconds.
 
+### A note on separate Workflow and Activity Workers
+
+You can run Workflows and Activities on separate Workers that share one Task Queue.
+A Worker that registers no Activities takes only Workflow Tasks, and a Worker that registers no Workflows takes only Activity Tasks.
+This note reports what that layout did to the bad flood.
+You do not run it, because this tutorial ships no script for the layout.
+
+Three more bad floods ran against the practice copy, with the default starter options.
+One Worker registered only the three Workflows.
+Two Workers registered only the Activities.
+A healthy flood on the same layout completed all 500 receipts.
+The next block is the output of the helper, with `--by-identity --summary`, for the first of the three bad floods.
+In it, `host` replaces the hostname.
+
+<!-- vale off -->
+<!-- vale MasonBase.CodeLineLength = NO -->
+```text
+3881013@host: first Workflow Tasks 513 | Workflow Task timeouts 0 | Activities failed 0 | largest WT1 112ms
+3881015@host: first Workflow Tasks 0 | Workflow Task timeouts 0 | Activities failed 18 | largest WT1 none
+```
+<!-- vale MasonBase.CodeLineLength = YES -->
+<!-- vale on -->
+
+Identity `3881013` is the Workflow Worker.
+It started all 513 first Workflow Tasks and holds no Workflow Task timeouts.
+Its largest first Workflow Task took 112 milliseconds, against 29199 for the frozen Worker in Step 3.
+Identity `3881015` is an Activity Worker, and it holds all 18 failed Activities.
+The history of the bad run carries that identity on the `ActivityTaskStarted` event for `get_location`.
+The other Activity Worker has no line, because the helper prints no line for an identity with nothing to report.
+
+The starter printed `receipts submitted=513 failed=18` for that flood.
+The other two floods failed 15 and 14 receipts.
+In all three, the helper counted no Workflow Task timeouts, and the largest first Workflow Task took between 111 and 149 milliseconds.
+In all three, the Activity Worker that ran `get_location` holds every failed Activity.
+The slowest receipt took between 12.40 and 12.80 seconds, against 38.65 seconds in Step 2.
+No receipt submitted 10 seconds or more after the confirmed freeze took longer than 2 seconds.
+
+For comparison, one more bad flood ran the same day with the layout of this tutorial, where both Workers run Workflows and Activities.
+It failed 20 receipts, and one identity holds 80 Workflow Task timeouts.
+
+So the separate layout kept every Workflow Task off the Worker that ran `get_location`, and receipts still failed.
+The Activities that went to that Worker still timed out.
+The fix is the one from Step 12: move the blocking call off the event loop.
+
 ## Conclusion
 
 In this tutorial, you ran a flood on two Workers, and the starter summary showed failures without naming the Worker behind them.

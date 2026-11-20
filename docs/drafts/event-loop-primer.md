@@ -225,8 +225,9 @@ Look for these five:
 - An Activity marked Started long before its code runs.
   The core takes the task from the server on its own thread, and the loop cannot start your code until it thaws.
 - The Worker log line "Task not found when completing".
-- The log line `TMPRL1101`, "Potential deadlock detected".
-  It depends on timing, so your run may not show it.
+- The log line [`TMPRL1101`](https://github.com/temporalio/rules/blob/main/rules/TMPRL1101.md), "Potential deadlock detected".
+  The SDK counts its 2-second limit on the event loop, so a longer freeze can raise the error for Workflow code that already finished.
+  In a test, only a Workflow Task in progress when the freeze started got it, so your run may not show it.
   On a Worker with `async def` Activities it can mean the loop froze, not that the Workflow code deadlocked.
 
 Before you attach any tool, ask the code question: are these Activities `async def`, and what do they call?

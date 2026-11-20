@@ -71,10 +71,16 @@ A tag left in a section marks a question that is still open.
   The two Grafana panel images in Part B are the exception: they come from practice run 1 of the same fleet, and the README says "an earlier run of the same fleet".
 - Resolved: the README no longer describes one timeout and one retry.
   The ruling is the Step 19 retry-storm capture: the Attempt climbs to 4, the Web UI and `describe` show it, `workflow show` writes no event per retried attempt, and the README says so.
-- Quote: `The `TMPRL1101` ... depends on timing.`
-  Rule: frequency claim.
-  The README says it appeared in all four capture runs, once per run, and may not appear in the reader's run.
-  `TMPRL1104` is called the reliable signal and appeared in every run.
+- Resolved on 2026-11-19: the README no longer says that `TMPRL1101` "depends on timing".
+  It states the cause: the SDK counts its 2-second limit on the Worker's event loop, so a longer hold raises the error for Workflow code that already finished.
+  The README still says it appeared in all four capture runs, once per run, and may not appear in the reader's run.
+- Quote: `A separate test on version 1.33.0 of the SDK checked this with a Workflow that returns at once.`
+  Rule: figure from a test that is not in the repository.
+  The 20 of 20 at 2.1 seconds, the 0 of 20 at 1.9 seconds, and the 2-millisecond bound come from a scratch test outside the repository, on one machine and one SDK version.
+  The exercise 02 captures are consistent with the test and are not a run of it.
+- Quote: `The rule page for `TMPRL1101` lists several causes of the error.`
+  Rule: claim about an outside page.
+  The page lists five causes; the README names three and says the page frames the first two as Workflow code.
 - Quote: `The only Activity timeout on the panel is the rollup's ScheduleToClose`
   Rule: dashboard gap, not changed here by instruction.
   The failures panel plots `activity_timeout`, which does not count Heartbeat timeouts, so the retry storm is invisible on it.
@@ -262,6 +268,13 @@ Build decisions:
   Vale splits two of those sentences after a possessive and splits the third in the middle of a line that starts with a capital letter.
   All three are the same false-positive class the other exercise READMEs carry.
 
+- Build decision, on Mason's answer of 2026-11-19: the README, before the Conclusion, carries a short note on separate Workflow and Activity Workers.
+  The note reports three bad floods of the practice copy on 2026-11-19, with one Worker that registered only the Workflows and two that registered only the Activities.
+  It quotes the two `--by-identity --summary` lines of the first flood and states the range across the three.
+  A healthy flood and one flood with both roles on each Worker ran the same day for comparison.
+  The script that started the split Workers is not in the repository, so the note says the reader does not run that layout.
+  The note states readings and no cause, and it names no slot, timeout, heartbeat, or retry-policy lesson.
+
 Open points for Mason:
 
 - Closed on 2026-11-13: Mason asked for the masked excerpt, and the README now quotes events 3 and 12.
@@ -387,6 +400,8 @@ Part 1 states the one freeze reading (a count of 1 and an age of 4.27 seconds wh
 - Resolved: the Web UI screenshots, the climbing Attempt in `describe`, and the failing rollup and stalled receipts open the diagnosis.
   The draft says that `workflow show` writes no event per retried attempt.
 - Resolved: the `TMPRL1101` and `TMPRL1104` warnings appear as frozen-loop clues, with the counts from the captures (one failed Workflow Task in each of four runs, one legacy query each in the two runs with the Web UI open).
+- Resolved on 2026-11-19: the draft states the cause of `TMPRL1101` as the exercise 02 README does, with the same test figures and the same rule page paragraph.
+  The figures come from a scratch test outside the repository.
 - Resolved: Step 6 says the failures panel plots `activity_timeout` and does not show the Heartbeat storm.
 - Resolved: the receipt-gaps blocks name `just receipt-gaps`, and both captures were printed by it (02-practice-v2 and 02-solution-v2 postdate the helper).
 - Resolved: `WT1` is described as running from the first `WorkflowTaskStarted` to the first `WorkflowTaskCompleted`, so it covers a timeout and its retry.
@@ -534,6 +549,13 @@ Build decisions:
   None comes from a `.masked` capture file.
   The two probe-test excerpts in Step 11 come from `solution/tests/test_probe.py`.
   The draft quotes no output of a failing probe, because no capture holds one.
+- Build decision, on Mason's answer of 2026-11-19: the draft, as a subsection at the end of Step 13, carries a short note on separate Workflow and Activity Workers.
+  The note reports three bad floods of the practice copy on 2026-11-19, with one Worker that registered only the Workflows and two that registered only the Activities.
+  It quotes the two `--by-identity --summary` lines of the first flood and states the range across the three.
+  A healthy flood and one flood with both roles on each Worker ran the same day for comparison.
+  The script that started the split Workers is not in the repository, so the note says the reader does not run that layout.
+  The step count stays at 13.
+  The note states readings and no cause, and it names no slot, timeout, heartbeat, or retry-policy lesson.
 - Build decision, on Mason's answer of 2026-11-13: the draft quotes the same masked JSON excerpt as the README.
   The `temporal workflow show --output json` command sits in a fenced command block.
 - Build decision, on Mason's answer of 2026-11-13: the Web UI row reports the rendered pages of two later floods.

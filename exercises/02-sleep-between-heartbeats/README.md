@@ -403,7 +403,7 @@ The four lines name the rollup, two receipts, and the geo run.
 Each shows a Workflow Task that took between 21 and 55 seconds, on Workflows whose code does nothing slow.
 `TMPRL1104` appeared in every capture run.
 
-The second is `TMPRL1101`, "Potential deadlock detected".
+The second is [`TMPRL1101`](https://github.com/temporalio/rules/blob/main/rules/TMPRL1101.md), "Potential deadlock detected".
 This block keeps only the first traceback that carries it.
 
 <!-- vale off -->
@@ -420,11 +420,28 @@ temporalio.worker._workflow._DeadlockError: [TMPRL1101] Potential deadlock detec
 
 The name suggests a deadlock in your Workflow code.
 Read it as a clue about the Worker instead.
-The Workflow code in the capture does nothing slow, and the SDK raised the error because the Worker could not run it on time.
-`TMPRL1101` appeared in all four capture runs, each time on one failed Workflow Task, but it depends on timing.
+The Workflow code in the capture does nothing slow.
+
+The SDK gives Workflow code 2 seconds to yield in each Workflow Task.
+It counts those 2 seconds on the event loop of the Worker.
+When a blocking call holds the loop for longer than that, the count ends late.
+The SDK then reports a deadlock for Workflow code that already finished.
+A separate test on version 1.33.0 of the SDK checked this with a Workflow that returns at once.
+A loop held for 2.1 seconds produced the error in 20 of 20 tries.
+A loop held for 1.9 seconds produced it in 0 of 20.
+In every try that produced the error, the Workflow code ran in less than 2 milliseconds.
+In the test, only a Workflow Task that was in progress when the hold started got the error.
+So your run may show it once, several times, or not at all.
+
+`TMPRL1101` appeared in all four capture runs, each time on one failed Workflow Task.
 The two runs with the Web UI open also failed one legacy query each.
-Your run may not show it.
 When you see it next to a `TMPRL1104`, look for something that holds the event loop.
+
+The rule page for `TMPRL1101` lists several causes of the error.
+Three of them are heavy CPU-bound work, a blocking synchronous call such as a blocking sleep, and an overloaded Worker.
+The page describes the first two as problems in Workflow code.
+The capture in this part shows that a blocking sleep in an `async def` Activity on the same Worker can produce the error too.
+Exercise 1 covers a blocking HTTP call, and Exercise 3 covers CPU-bound work.
 
 The SDK cancels an `async def` Activity with an asyncio cancel.
 That cancel lands only at an await, and `time.sleep` is not an await.
